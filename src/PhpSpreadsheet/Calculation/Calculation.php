@@ -2937,7 +2937,7 @@ class Calculation extends CalculationLocale
     }
 
     /**
-     * INDEX, CHOOSE and IF can return a reference rather than a value,
+     * INDEX, CHOOSE, IF and INDIRECT can return a reference rather than a value,
      * which functions like OFFSET need in order to anchor on the right cell.
      *
      * @param mixed[] $args Evaluated arguments, in order
@@ -2958,6 +2958,13 @@ class Calculation extends CalculationLocale
             }
         } elseif ($functionName === 'INDEX') {
             return self::indexReference($args, $argReferences[0] ?? null);
+        } elseif ($functionName === 'INDIRECT') {
+            // Only A1-style addresses are handled; R1C1 and defined names fall through.
+            $address = $args[0] ?? null;
+            $a1 = $args[1] ?? true;
+            if (is_string($address) && ($a1 === true || $a1 === 1) && preg_match('/^(.*!)?\$?[A-Z]{1,3}\$?\d+(:\$?[A-Z]{1,3}\$?\d+)?$/i', $address)) {
+                return $address;
+            }
         }
 
         return null;

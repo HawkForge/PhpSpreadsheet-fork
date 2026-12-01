@@ -98,6 +98,11 @@ class OffsetTest extends AllSetupTeardown
             'IF true' => [37, '=OFFSET(IF(TRUE,Data!A2,Data!A1),1,0)'],
             'IF false' => [23, '=OFFSET(IF(FALSE,Data!A2,Data!A1),1,0)'],
             'direct reference' => [37, '=OFFSET(Data!A2,1,0)'],
+            'INDIRECT cell' => [37, '=OFFSET(INDIRECT("Data!A2"),1,0)'],
+            'INDIRECT absolute cell' => [37, '=OFFSET(INDIRECT("Data!$A$2"),1,0)'],
+            'INDIRECT quoted sheet name' => [37, '=OFFSET(INDIRECT("\'Data\'!A2"),1,0)'],
+            'INDIRECT range with height' => [11 + 23 + 37, '=SUM(OFFSET(INDIRECT("Data!A1:A2"),0,0,3,1))'],
+            'INDIRECT address built from cell' => [41, '=OFFSET(INDIRECT("Data!A" & 3),1,0)'],
             'range with height' => [78, '=SUM(OFFSET(INDEX(Data!A1:A5,2),1,0,2,1))'],
         ];
     }
@@ -114,5 +119,13 @@ class OffsetTest extends AllSetupTeardown
         $data->fromArray([[7, 8, 9]], null, 'A7');
         $calc->getCell('A1')->setValue($formula);
         self::assertSame($expected, $calc->getCell('A1')->getCalculatedValue());
+    }
+
+    public function testOffsetOfIndirectOnSameSheet(): void
+    {
+        $sheet = $this->getSheet();
+        $sheet->fromArray([[100], [200], [300]], null, 'D1');
+        $sheet->getCell('A1')->setValue('=OFFSET(INDIRECT("D1"),1,0)');
+        self::assertSame(200, $sheet->getCell('A1')->getCalculatedValue());
     }
 }
